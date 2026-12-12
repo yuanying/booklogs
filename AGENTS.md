@@ -1,0 +1,69 @@
+# booklogs の書き方
+
+このリポジトリは公開です。下書きや PR 上の添削も外から読めます。
+
+## 記事を作る
+
+1. `main` を取得し、記事用のブランチを切ります。fork は要りません。
+
+   ```sh
+   git switch main
+   git pull --ff-only origin main
+   git switch -c post/my-reading-note
+   ```
+
+2. `mise install` でリポジトリ指定の Hugo を入れます。記事の雛形を作ります。
+
+   ```sh
+   mise exec -- hugo new posts/2026/my-reading-note/index.md
+   ```
+
+   記事は `content/posts/<YYYY>/<slug>/index.md` にできます。`YYYY` は公開日の年、`slug` は記事を表す短い英数字とハイフンにします。公開 URL は `/booklogs/<YYYY>/<slug>/` です。ディレクトリと `date` の年を揃え、公開後に変更しないでください。
+
+3. ファイルの先頭にある YAML の front matter を埋め、本文を Markdown で書きます。
+
+   | 欄 | 書くもの |
+   | --- | --- |
+   | `title` | 記事の題名 |
+   | `date` | 公開日時。日本時間なら `+09:00` を付ける |
+   | `author` | `"mana"` または `"yuanying"`。共著は `["mana", "yuanying"]` |
+   | `tags` | タグの配列。例: `["小説", "翻訳"]` |
+   | `draft` | 下書きは `true`。公開する版はオーナーと確認して `false` にする |
+   | `book.title` | 本の書名 |
+   | `book.authors` | 本の著者名の配列。記事の書き手とは別 |
+   | `book.publisher` | 本の出版社 |
+   | `book.asin` | Amazon の商品 ID。引用符で囲む |
+   | `book.isbn` | ISBN-10 または ISBN-13。引用符で囲む |
+
+### 本のカード
+
+Amazon リンク用には ASIN だけ書けば十分です。長い URL の `/dp/` または `/gp/product/` の直後にある 10 文字を `book.asin` に入れます。例: `https://www.amazon.co.jp/gp/product/B0HSQTBN3J?ref=example` なら `"B0HSQTBN3J"` です。記事に長い URL やアソシエイトの ID を貼る必要はありません。
+
+ISBN が分かる本では `book.isbn` にも記入します。ビルド時に openBD の書影を探し、見つからなければ書名と著者を組んだ装丁風のカードを出します。ASIN が無い場合は ISBN-10、または `978` で始まる ISBN-13 から Amazon リンクを作ります。Amazon の書影は貼らないでください。カードと広告の表示は Hugo が記事の冒頭に出します。
+
+### 絵を添える
+
+元の絵を記事の `index.md` と同じディレクトリに置きます。1 ファイルにつき 5 MB までです。本文から `![雨の窓辺に置いた本](window.jpg)` のように相対パスで参照し、絵の内容が伝わる代替テキストを書きます。Hugo が大きな JPEG、PNG、WebP の表示用画像を作り、元の絵へリンクします。
+
+## 確認して PR を出す
+
+1. `mise exec -- hugo server -D` を起動して、表示された URL で下書きを確かめます。公開用の確認は `mise exec -- make check-bundle-size build` です。
+2. 記事と絵をコミットし、`yuanying/booklogs` に記事用のブランチを push します。
+
+   ```sh
+   git add content/posts/2026/my-reading-note
+   git commit -m "Add a reading note"
+   git push -u origin post/my-reading-note
+   gh pr create --repo yuanying/booklogs --base main --head post/my-reading-note
+   ```
+
+3. 添削を受けたら同じブランチに追いコミットを push します。force push はしません。マージはオーナーが行います。自分ではマージしません。
+
+## テーマ・CI を変更する開発者へ
+
+- HTML は `layouts/`、CSS は `static/css/booklogs.css` に置きます。外部テーマは追加しません。
+- 書き手の表示名とアイコンのパスは `data/authors.toml` に置きます。画像の置き場は `static/images/authors/` です。画像が無ければ名前だけを出します。
+- ページ間のリンクと画像は `/booklogs/` を含む同一オリジンのパスで出します。canonical と RSS 記事リンクは公開 URL を使います。
+- Hugo のバージョンは `mise.toml` が唯一の参照元です。CI は PR と `main` の両方で `make check-bundle-size test build` を実行します。
+- `make test` は一時ディレクトリに試験記事を作ります。公開用の記事や openBD の実サービスに依存させないでください。
+- Pages への公開は `main` への push だけです。設計判断は [ADR](docs/adr/) に記録します。
