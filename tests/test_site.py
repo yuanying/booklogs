@@ -71,9 +71,15 @@ draft: false
             '---\ntitle: "本なしの試験"\ndate: 2025-01-01T00:00:00+09:00\nauthor: mana\n---\n\n本文。\n',
             encoding="utf-8",
         )
+        branding = root / "branding.toml"
+        branding.write_text(
+            'title = "試験の読書帳"\n[params]\nsubtitle = "試験の副題"\ndescription = "試験の紹介文。"\n',
+            encoding="utf-8",
+        )
         subprocess.run(
             [
                 "hugo",
+                "--config", f"hugo.toml,{branding}",
                 "--panicOnWarning",
                 "--contentDir", str(content),
                 "--destination", str(cls.output),
@@ -91,6 +97,19 @@ draft: false
 
     def article(self, slug):
         return (self.output / "2025" / slug / "index.html").read_text(encoding="utf-8")
+
+    def test_configured_site_name_and_subtitle_brand_the_home_page(self):
+        home = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<title>試験の読書帳 | 試験の副題</title>', home)
+        header = home.split('<header', 1)[1].split('</header>', 1)[0]
+        self.assertIn('>試験の読書帳<', header)
+        self.assertIn('>試験の副題<', header)
+        self.assertIn('<title>本なしの試験 | 試験の読書帳</title>', self.article("no-book"))
+
+    def test_configured_introduction_appears_on_the_home_page_and_in_metadata(self):
+        home = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn('>試験の紹介文。</p>', home)
+        self.assertIn('<meta name="description" content="試験の紹介文。">', home)
 
     def test_build_renders_typographic_cover_when_openbd_is_unreachable(self):
         html = self.article("isbn-13")

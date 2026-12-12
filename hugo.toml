@@ -21,6 +21,10 @@ taxonomy = ["html"]
 term = ["html"]
 
 [params]
+subtitle = "読書覚え書き"
+description = """
+読み終えたページの余韻と、ときどき小さなスケッチ。
+マナと yuanying の読書帳です。"""
 amazonAssociateTag = "bonnohfract00-22"
 
 [markup.goldmark.parser]

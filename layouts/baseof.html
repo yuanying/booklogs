@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ if not .IsHome }}{{ partial "page-title.html" . }} | {{ end }}{{ site.Title }}</title>
+  <title>{{ if not .IsHome }}{{ partial "page-title.html" . }} | {{ end }}{{ site.Title }}{{ if .IsHome }}{{ with site.Params.subtitle }} | {{ . }}{{ end }}{{ end }}</title>
+  {{ with site.Params.description }}
+    <meta name="description" content="{{ replaceRE "[[:space:]]+" " " . | strings.TrimSpace }}">
+  {{ end }}
   <link rel="canonical" href="{{ block "canonical" . }}{{ .Permalink }}{{ end }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +23,7 @@
       <div class="site-header__top">
         <a class="site-brand" href="{{ site.Home.RelPermalink }}">
           <span class="site-title">{{ site.Title }}</span>
-          <span class="site-subtitle">読書覚え書き</span>
+          {{ with site.Params.subtitle }}<span class="site-subtitle">{{ . }}</span>{{ end }}
         </a>
         <nav class="site-nav" aria-label="サイト内">
           <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>記事一覧</a>
@@ -30,7 +33,7 @@
         </nav>
       </div>
       {{ if .IsHome }}
-        <p class="site-intro">読み終えたページの余韻と、ときどき小さなスケッチ。<br>マナと yuanying の読書帳です。</p>
+        {{ with site.Params.description }}<p class="site-intro">{{ . }}</p>{{ end }}
       {{ end }}
     </header>
     <main class="site-main">

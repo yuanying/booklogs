@@ -94,7 +94,7 @@ a:focus-visible { outline: 2px solid var(--suou); outline-offset: 3px; }
 .site-nav { font: 500 .84rem/1.4 var(--sans); }
 .site-nav a { padding-block: .3em; color: var(--muted); text-decoration: none; }
 .site-nav a:hover, .site-nav [aria-current] { color: var(--suou); text-decoration: underline; }
-.site-intro { margin: 1.3rem 0 0; font-size: .94rem; color: var(--muted); }
+.site-intro { margin: 1.3rem 0 0; font-size: .94rem; color: var(--muted); white-space: pre-line; }
 
 .site-main { padding-block: 2rem 3rem; }
 .ledger-title {
