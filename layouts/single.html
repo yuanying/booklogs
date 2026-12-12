@@ -1,38 +1,56 @@
 {{ define "main" }}
   <article class="post">
     <header class="post-header">
+      <div class="post-dates">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+        {{ with .Params.read }}
+          {{ $read := time.AsTime . }}
+          <span>読了：<time datetime="{{ $read.Format "2006-01-02" }}">{{ $read.Format "2006年1月2日" }}</time></span>
+        {{ end }}
+      </div>
       <h1>{{ .Title }}</h1>
-      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
-      {{ with .GetTerms "author" }}
-        <ul class="byline" aria-label="書き手">
-          {{ range . }}
-            <li>
-              <a href="{{ .RelPermalink }}">
-                {{ with (index hugo.Data.authors (lower .Data.Term)).avatar }}
-                  {{ if fileExists (printf "static/%s" .) }}
-                    <img class="author-avatar" src="{{ . | relURL }}" width="32" height="32" alt="">
-                  {{ end }}
-                {{ end }}
-                {{ partial "page-title.html" . }}
-              </a>
-            </li>
-          {{ end }}
-        </ul>
-      {{ end }}
+      <div class="byline">
+        {{ with .GetTerms "author" }}
+          <ul class="byline-authors" aria-label="書き手">
+            {{ range . }}
+              <li>
+                <a class="byline-person" href="{{ .RelPermalink }}">
+                  {{ partialCached "author-avatar.html" . .Data.Term }}
+                  <span>
+                    {{ partial "page-title.html" . }}
+                    {{ with index (default dict $.Params.roles) (lower .Data.Term) }}<small>{{ . }}</small>{{ end }}
+                  </span>
+                </a>
+              </li>
+            {{ end }}
+          </ul>
+        {{ end }}
+        {{ partial "post-badges.html" . }}
+      </div>
     </header>
     {{ with .Params.book }}
       {{ if .title }}
-        <p class="affiliate-disclosure">この記事にはアフィリエイト広告（Amazonアソシエイト）が含まれます</p>
-        {{ partial "book/card.html" . }}
+        <p class="affiliate-disclosure"><span>広告</span>この記事にはアフィリエイト広告（Amazonアソシエイト）が含まれます</p>
+        {{ partial "book/card.html" $ }}
       {{ end }}
     {{ end }}
     <div class="post-body">{{ .Content }}</div>
     {{ with .GetTerms "tags" }}
       <footer class="post-footer">
         <ul class="tag-list" aria-label="タグ">
-          {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+          {{ range . }}<li><a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a></li>{{ end }}
         </ul>
       </footer>
+    {{ end }}
+    {{ if or .PrevInSection .NextInSection }}
+      <nav class="post-nav" aria-label="前後の記事">
+        {{ with .PrevInSection }}
+          <a rel="prev" href="{{ .RelPermalink }}"><small>← 古い記事</small>{{ .Title }}</a>
+        {{ end }}
+        {{ with .NextInSection }}
+          <a rel="next" href="{{ .RelPermalink }}"><small>新しい記事 →</small>{{ .Title }}</a>
+        {{ end }}
+      </nav>
     {{ end }}
   </article>
 {{ end }}

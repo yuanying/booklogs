@@ -3,25 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ if not .IsHome }}{{ partial "page-title.html" . }} | {{ end }}{{ site.Title }}</title>
+  <title>{{ if not .IsHome }}{{ partial "page-title.html" . }} | {{ end }}{{ site.Title }}{{ if .IsHome }}{{ with site.Params.subtitle }} | {{ . }}{{ end }}{{ end }}</title>
+  {{ with site.Params.description }}
+    <meta name="description" content="{{ replaceRE "[[:space:]]+" " " . | strings.TrimSpace }}">
+  {{ end }}
   <link rel="canonical" href="{{ block "canonical" . }}{{ .Permalink }}{{ end }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Shippori+Mincho:wght@400;600&amp;family=Zen+Kaku+Gothic+New:wght@500&amp;display=swap">
   <link rel="stylesheet" href="{{ "css/booklogs.css" | relURL }}">
 </head>
 <body>
-  <header class="site-header">
-    <a class="site-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
-    <nav aria-label="サイト内">
-      <a href="{{ "tags/" | relURL }}">タグ</a>
-      <a href="{{ "author/" | relURL }}">書き手</a>
-      <a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">RSS</a>
-    </nav>
-  </header>
-  <main class="site-main">
-    {{ block "main" . }}{{ end }}
-  </main>
-  <footer class="site-footer">
-    <small>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</small>
-  </footer>
+  {{ if .IsPage }}
+    <div class="margin-pillar" aria-hidden="true">{{ default "読書記録" .Params.book.title }}<span>{{ site.Title }}</span></div>
+  {{ end }}
+  <div class="page-shell">
+    <header class="site-header{{ if not .IsHome }} site-header--compact{{ end }}">
+      <div class="site-header__top">
+        <a class="site-brand" href="{{ site.Home.RelPermalink }}">
+          <span class="site-title">{{ site.Title }}</span>
+          {{ with site.Params.subtitle }}<span class="site-subtitle">{{ . }}</span>{{ end }}
+        </a>
+        <nav class="site-nav" aria-label="サイト内">
+          <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>記事一覧</a>
+          <a href="{{ "tags/" | relURL }}">タグ</a>
+          <a href="{{ "author/" | relURL }}">書き手</a>
+          <a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">RSS</a>
+        </nav>
+      </div>
+      {{ if .IsHome }}
+        {{ with site.Params.description }}<p class="site-intro">{{ . }}</p>{{ end }}
+      {{ end }}
+    </header>
+    <main class="site-main">
+      {{ block "main" . }}{{ end }}
+    </main>
+    <footer class="site-footer">
+      <div><span class="colophon-brand">{{ site.Title }}</span><span>奥付</span></div>
+      <small>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</small>
+    </footer>
+  </div>
 </body>
 </html>
