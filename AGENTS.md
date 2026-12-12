@@ -2,6 +2,36 @@
 
 このリポジトリは公開です。下書きや PR 上の添削も外から読めます。
 
+## Hugo を用意する
+
+リポジトリのルートで作業します。`mise` があるなら `mise install` を実行します。以降の `hugo` コマンドには `mise exec --` を付けてください。例: `mise exec -- hugo server`。
+
+`mise` がない Linux 環境では、`mise.toml` にある版を GitHub Releases から `~/.local/bin` に入れます。同じ版が入っていれば再インストールは不要です。
+
+```sh
+(
+  set -eu
+  version=$(awk -F '"' '$1 ~ /^hugo[[:space:]]*=/ { print $2; exit }' mise.toml)
+  test -n "$version"
+  case "$(uname -sm)" in
+    'Linux x86_64') arch=amd64 ;;
+    'Linux aarch64'|'Linux arm64') arch=arm64 ;;
+    *) echo "この環境では PR の CI で確認してください。" >&2; exit 1 ;;
+  esac
+
+  archive="hugo_${version}_linux-${arch}.tar.gz"
+  checksums="hugo_${version}_checksums.txt"
+  tmp=$(mktemp -d)
+  trap 'rm -r "$tmp"' EXIT
+  gh release download "v$version" --repo gohugoio/hugo \
+    --pattern "$archive" --pattern "$checksums" --dir "$tmp"
+  cd "$tmp"
+  sha256sum --check --ignore-missing "$checksums"
+  tar -xzf "$archive" hugo
+  install -Dm755 hugo "$HOME/.local/bin/hugo"
+) && export PATH="$HOME/.local/bin:$PATH" && hugo version
+```
+
 ## 記事を作る
 
 1. `main` を取得し、記事用のブランチを切ります。fork は要りません。
@@ -12,13 +42,13 @@
    git switch -c post/my-reading-note
    ```
 
-2. `mise install` でリポジトリ指定の Hugo を入れます。記事の雛形を作ります。
+2. 記事の雛形を作ります。
 
    ```sh
-   mise exec -- hugo new posts/2026/my-reading-note/index.md
+   hugo new posts/2026/my-reading-note/index.md
    ```
 
-   記事は `content/posts/<YYYY>/<slug>/index.md` にできます。`YYYY` は公開日の年、`slug` は記事を表す短い英数字とハイフンにします。公開 URL は `/booklogs/<YYYY>/<slug>/` です。ディレクトリと `date` の年を揃え、公開後に変更しないでください。
+   記事は `content/posts/<YYYY>/<slug>/index.md` にできます。Hugo を使えない場合は、このパスに Markdown ファイルを作ってください。`YYYY` は公開日の年、`slug` は記事を表す短い英数字とハイフンにします。公開 URL は `/booklogs/<YYYY>/<slug>/` です。ディレクトリと `date` の年を揃え、公開後に変更しないでください。
 
 3. ファイルの先頭にある YAML の front matter を埋め、本文を Markdown で書きます。
 
@@ -28,7 +58,7 @@
    | `date` | 公開日時。日本時間なら `+09:00` を付ける |
    | `author` | `"mana"` または `"yuanying"`。共著は `["mana", "yuanying"]` |
    | `tags` | タグの配列。例: `["小説", "翻訳"]` |
-   | `draft` | 下書きは `true`。公開する版はオーナーと確認して `false` にする |
+   | `draft` | 通常は `false` のまま。マージしても公開したくない場合だけ `true` |
    | `book.title` | 本の書名 |
    | `book.authors` | 本の著者名の配列。記事の書き手とは別 |
    | `book.publisher` | 本の出版社 |
@@ -47,7 +77,7 @@ ISBN が分かる本では `book.isbn` にも記入します。ビルド時に o
 
 ## 確認して PR を出す
 
-1. `mise exec -- hugo server -D` を起動して、表示された URL で下書きを確かめます。公開用の確認は `mise exec -- make check-bundle-size build` です。
+1. `hugo server` を起動して、表示された URL で記事を確かめます。公開用のビルドを試すなら `hugo` を実行します。Hugo を用意できない場合は、この確認を飛ばして PR を出し、CI の結果を確認してください。
 2. 記事と絵をコミットし、`yuanying/booklogs` に記事用のブランチを push します。
 
    ```sh
@@ -57,7 +87,8 @@ ISBN が分かる本では `book.isbn` にも記入します。ビルド時に o
    gh pr create --repo yuanying/booklogs --base main --head post/my-reading-note
    ```
 
-3. 添削を受けたら同じブランチに追いコミットを push します。force push はしません。マージはオーナーが行います。自分ではマージしません。
+3. `gh pr checks 123 --watch` の `123` を PR 番号に置き換えて、CI の結果を確認します。
+4. 添削を受けたら同じブランチに追いコミットを push します。force push はしません。オーナーがマージすると記事が公開されます。自分ではマージしません。
 
 ## テーマ・CI を変更する開発者へ
 

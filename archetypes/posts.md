@@ -3,7 +3,7 @@ title: ""
 date: {{ .Date }}
 author: "mana"
 tags: []
-draft: true
+draft: false
 book:
   title: ""
   authors: []
