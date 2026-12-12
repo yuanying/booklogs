@@ -1,5 +1,5 @@
 baseURL = "https://www.fraction.jp/booklogs/"
-title = "booklogs"
+title = "ページの余白で"
 defaultContentLanguage = "ja"
 timeZone = "Asia/Tokyo"
 
@@ -21,10 +21,10 @@ taxonomy = ["html"]
 term = ["html"]
 
 [params]
-subtitle = "読書覚え書き"
+subtitle = "ふたりの読書、ときどき装画"
 description = """
-読み終えたページの余韻と、ときどき小さなスケッチ。
-マナと yuanying の読書帳です。"""
+同じ本を読んでも、心に残る一頁は少しずつ違う。
+マナと yuanying が、それぞれの感想と読後の余韻を綴る読書帳です。"""
 amazonAssociateTag = "bonnohfract00-22"
 
 [markup.goldmark.parser]
