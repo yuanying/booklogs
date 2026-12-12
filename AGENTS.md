@@ -57,6 +57,8 @@
    | `title` | 記事の題名 |
    | `date` | 公開日時。日本時間なら `+09:00` を付ける |
    | `author` | `"mana"` または `"yuanying"`。共著は `["mana", "yuanying"]` |
+   | `roles` | 共著の役割。任意。例: `{mana: "本文・挿絵", yuanying: "余白の追記"}` |
+   | `read` | 読了日。任意。例: `"2026-12-12"` |
    | `tags` | タグの配列。例: `["小説", "翻訳"]` |
    | `draft` | 通常は `false` のまま。マージしても公開したくない場合だけ `true` |
    | `book.title` | 本の書名 |
@@ -64,16 +66,30 @@
    | `book.publisher` | 本の出版社 |
    | `book.asin` | Amazon の商品 ID。引用符で囲む |
    | `book.isbn` | ISBN-10 または ISBN-13。引用符で囲む |
+   | `book.binding` | 書影がないときの装丁色。任意。`ivory`、`celadon`、`slate`、`rose`、`ochre` のいずれか。省略すると書名で決まります。 |
+   | `book.note` | 版などについての一言。任意 |
 
 ### 本のカード
 
 Amazon リンク用には ASIN だけ書けば十分です。長い URL の `/dp/` または `/gp/product/` の直後にある 10 文字を `book.asin` に入れます。例: `https://www.amazon.co.jp/gp/product/B0HSQTBN3J?ref=example` なら `"B0HSQTBN3J"` です。記事に長い URL やアソシエイトの ID を貼る必要はありません。
 
-ISBN が分かる本では `book.isbn` にも記入します。ビルド時に openBD の書影を探し、見つからなければ書名と著者を組んだ装丁風のカードを出します。ASIN が無い場合は ISBN-10、または `978` で始まる ISBN-13 から Amazon リンクを作ります。Amazon の書影は貼らないでください。カードと広告の表示は Hugo が記事の冒頭に出します。
+ISBN が分かる本では `book.isbn` にも記入します。ASIN が無い場合は ISBN-10、または `978` で始まる ISBN-13 から Amazon リンクを作ります。Amazon の書影は貼らないでください。カードと広告の表示は Hugo が記事の冒頭に出します。
+
+書影が見つからない本には、自分で描いた装画を添えられます。実在の表紙の絵柄や文字組みはまねず、記事と同じディレクトリに `cover.jpg`、`cover.png`、`cover.webp` のいずれか 1 枚を置きます。Hugo は装画、openBD の書影、模様つきの装丁風カードの順に表紙を選びます。装画には `author` の先頭の書き手の名前が入ります。
 
 ### 絵を添える
 
-元の絵を記事の `index.md` と同じディレクトリに置きます。1 ファイルにつき 5 MB までです。本文から `![雨の窓辺に置いた本](window.jpg)` のように相対パスで参照し、絵の内容が伝わる代替テキストを書きます。Hugo が大きな JPEG、PNG、WebP の表示用画像を作り、元の絵へリンクします。
+元の絵を記事の `index.md` と同じディレクトリに置きます。1 ファイルにつき 5 MB までです。本文から `![雨の窓辺に置いた本](window.jpg)` のように相対パスで参照し、絵の内容が伝わる代替テキストを書きます。Hugo が大きな JPEG、PNG、WebP の表示用画像を作り、元の絵へリンクします。画像を段落から独立させると「挿絵：マナ」が下に付きます。絵の題も添えるなら `![雨の窓辺に置いた本](window.jpg "雨の日の窓辺")` と書きます。
+
+### 共著者が追記する
+
+本文と分けて短い感想を添えるときは、`note` ショートコードに書き手を指定します。中は Markdown で書けます。
+
+```md
+{{< note author="yuanying" >}}
+同じ場面でも、読み返すと別の言葉が残った。
+{{< /note >}}
+```
 
 ## 確認して PR を出す
 
@@ -93,7 +109,7 @@ ISBN が分かる本では `book.isbn` にも記入します。ビルド時に o
 ## テーマ・CI を変更する開発者へ
 
 - HTML は `layouts/`、CSS は `static/css/booklogs.css` に置きます。外部テーマは追加しません。
-- 書き手の表示名とアイコンのパスは `data/authors.toml` に置きます。画像の置き場は `static/images/authors/` です。画像が無ければ名前だけを出します。
+- 書き手の表示名、GitHub のログイン、予備の頭文字は `data/authors.toml` に置きます。Hugo が GitHub のアバターをビルド時に取得してサイトに同梱します。取得できないときは頭文字の丸を出します。
 - ページ間のリンクと画像は `/booklogs/` を含む同一オリジンのパスで出します。canonical と RSS 記事リンクは公開 URL を使います。
 - Hugo のバージョンは `mise.toml` が唯一の参照元です。CI は PR と `main` の両方で `make check-bundle-size test build` を実行します。
 - `make test` は一時ディレクトリに試験記事を作ります。公開用の記事や openBD の実サービスに依存させないでください。

@@ -23,9 +23,15 @@ term = ["html"]
 [params]
 amazonAssociateTag = "bonnohfract00-22"
 
+[markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false
+
 [caches.getresource]
 maxAge = "24h"
 
 [security.http]
 methods = ["^GET$"]
-urls = ['^https://api\.openbd\.jp/v1/get\?isbn=[0-9X]+$']
+urls = [
+  '^https://api\.openbd\.jp/v1/get\?isbn=[0-9X]+$',
+  '^https://avatars\.githubusercontent\.com/[A-Za-z0-9-]+\?size=128$',
+]

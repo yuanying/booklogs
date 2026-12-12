@@ -1,0 +1,20 @@
+{{- $id := lower .Data.Term -}}
+{{- $author := index hugo.Data.authors $id | default dict -}}
+{{- $avatar := "" -}}
+{{- with $author.github -}}
+  {{- $url := printf "https://avatars.githubusercontent.com/%s?size=128" . -}}
+  {{- with try (resources.GetRemote $url (dict "timeout" "4s")) -}}
+    {{- with .Value -}}
+      {{- with try (.Fill "72x72 center webp") -}}
+        {{- with .Value -}}{{- $avatar = .RelPermalink -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<span class="author-avatar" data-author="{{ $id }}" aria-hidden="true">
+  {{- with $avatar -}}
+    <img src="{{ . }}" width="72" height="72" alt="">
+  {{- else -}}
+    {{- default (substr .LinkTitle 0 1) $author.initial -}}
+  {{- end -}}
+</span>

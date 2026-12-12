@@ -10,7 +10,7 @@
 {{- end }}
 
 {{ define "main" }}
-  <h1>{{ if .IsHome }}読書感想{{ else }}{{ partial "page-title.html" . }}{{ end }}</h1>
+  <h1 class="ledger-title">{{ if .IsHome }}新着の読書記録{{ else }}{{ partial "page-title.html" . }}{{ end }}</h1>
   {{ if eq .Kind "taxonomy" }}
     <ul class="term-list">
       {{ range .Pages }}
@@ -21,16 +21,34 @@
     </ul>
   {{ else }}
     {{ $pager := .Paginator }}
-    <ul class="post-list">
+    <ol class="post-list">
       {{ range $pager.Pages }}
-        <li>
-          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+        <li class="post-entry">
+          {{ if .Params.book.title }}{{ partial "book/cover.html" . }}{{ end }}
+          <div class="post-entry__info">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+            <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            {{ with .Params.book }}{{ with .title }}<p class="post-entry__book">『{{ . }}』</p>{{ end }}{{ end }}
+            <div class="post-entry__meta">
+              {{ with .GetTerms "author" }}
+                <span class="avatar-stack">
+                  {{ range . }}{{ partialCached "author-avatar.html" . .Data.Term }}{{ end }}
+                </span>
+                <span>{{ range $i, $author := . }}{{ if $i }}・{{ end }}{{ partial "page-title.html" $author }}{{ end }}</span>
+              {{ end }}
+              {{ partial "post-badges.html" . }}
+            </div>
+            {{ with first 2 (.GetTerms "tags") }}
+              <ul class="tag-list entry-tags" aria-label="タグ">
+                {{ range . }}<li><a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a></li>{{ end }}
+              </ul>
+            {{ end }}
+          </div>
         </li>
       {{ else }}
-        <li>まだ記事がありません。</li>
+        <li class="empty-list">まだ記事がありません。</li>
       {{ end }}
-    </ul>
+    </ol>
     {{ if gt $pager.TotalPages 1 }}
       <nav class="pagination" aria-label="ページ送り">
         {{ with $pager.Prev }}<a rel="prev" href="{{ .URL }}">新しい記事</a>{{ end }}

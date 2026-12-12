@@ -1,26 +1,16 @@
-{{ $isbn := replaceRE "[-[:space:]]" "" (upper (string (default "" .isbn))) }}
-{{ $asin := partial "book/asin.html" (dict "asin" .asin "isbn" $isbn) }}
-{{ $cover := "" }}
-{{ if findRE "^(97[89][0-9]{10}|[0-9]{9}[0-9X])$" $isbn }}
-  {{ with try (partialCached "book/openbd-cover.html" $isbn $isbn) }}
-    {{ $cover = .Value }}
-  {{ end }}
-{{ end }}
+{{ $book := .Params.book }}
+{{ $isbn := replaceRE "[-[:space:]]" "" (upper (string (default "" $book.isbn))) }}
+{{ $asin := partial "book/asin.html" (dict "asin" $book.asin "isbn" $isbn) }}
 <aside class="book-card" aria-label="本の情報">
-  {{ with $cover }}
-    <img class="book-cover" src="{{ . }}" alt="『{{ $.title }}』の書影" loading="lazy" referrerpolicy="no-referrer">
-  {{ else }}
-    <div class="book-cover book-cover--type" aria-hidden="true">
-      <strong>{{ .title }}</strong>
-      {{ with .authors }}<span>{{ delimit . "、" }}</span>{{ end }}
-    </div>
-  {{ end }}
+  {{ partial "book/cover.html" . }}
   <div class="book-details">
-    <p class="book-title">{{ .title }}</p>
-    {{ with .authors }}<p class="book-authors">{{ delimit . "、" }}</p>{{ end }}
-    {{ with .publisher }}<p class="book-publisher">{{ . }}</p>{{ end }}
+    <p class="book-label">読んだ本</p>
+    <p class="book-title">{{ $book.title }}</p>
+    {{ with $book.authors }}<p class="book-authors">{{ delimit . "、" }}</p>{{ end }}
+    {{ with $book.publisher }}<p class="book-publisher">{{ . }}</p>{{ end }}
+    {{ with $book.note }}<p class="book-note">{{ . }}</p>{{ end }}
     {{ with $asin }}
-      <a class="book-link" href="https://www.amazon.co.jp/dp/{{ . }}?tag={{ site.Params.amazonAssociateTag }}" rel="sponsored noopener">Amazonで見る</a>
+      <a class="book-link" href="https://www.amazon.co.jp/dp/{{ . }}?tag={{ site.Params.amazonAssociateTag }}" rel="sponsored noopener">Amazon で見る <span aria-hidden="true">↗</span></a>
     {{ end }}
   </div>
 </aside>

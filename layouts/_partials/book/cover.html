@@ -1,0 +1,43 @@
+{{- $book := .Params.book -}}
+{{- $art := false -}}
+{{- range slice "cover.jpg" "cover.jpeg" "cover.png" "cover.webp" -}}
+  {{- with $.Resources.Get . -}}
+    {{- $art = .Fill "252x356 center webp" -}}
+    {{- break -}}
+  {{- end -}}
+{{- end -}}
+{{- with $art }}
+  <figure class="cover-art">
+    <div class="book-cover book-cover--image">
+      <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="『{{ $book.title }}』の装画" loading="lazy">
+    </div>
+    <figcaption>装画：{{ with first 1 ($.GetTerms "author") }}{{ partial "page-title.html" (index . 0) }}{{ else }}執筆者{{ end }}</figcaption>
+  </figure>
+{{- else -}}
+  {{- $isbn := replaceRE "[-[:space:]]" "" (upper (string (default "" $book.isbn))) -}}
+  {{- $cover := "" -}}
+  {{- if findRE "^(97[89][0-9]{10}|[0-9]{9}[0-9X])$" $isbn -}}
+    {{- with try (partialCached "book/openbd-cover.html" $isbn $isbn) -}}
+      {{- $cover = .Value -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $cover }}
+    <div class="book-cover book-cover--image">
+      <img src="{{ . }}" alt="『{{ $book.title }}』の書影" loading="lazy" referrerpolicy="no-referrer">
+    </div>
+  {{- else -}}
+    {{- $bindings := slice "ivory" "celadon" "slate" "rose" "ochre" -}}
+    {{- $binding := $book.binding -}}
+    {{- if not (in $bindings $binding) -}}
+      {{- $binding = index $bindings (mod (hash.FNV32a $book.title) (len $bindings)) -}}
+    {{- end -}}
+    {{- $patterns := slice "hemp" "waves" "checks" "rings" -}}
+    {{- $key := or $isbn (upper (strings.TrimSpace (string (default "" $book.asin)))) $book.title -}}
+    {{- $pattern := index $patterns (mod (hash.FNV32a $key) (len $patterns)) }}
+    <div class="book-cover book-cover--type" data-binding="{{ $binding }}" data-pattern="{{ $pattern }}" aria-hidden="true">
+      <strong>{{ $book.title }}</strong>
+      {{ with $book.authors }}<span>{{ delimit . "、" }}</span>{{ end }}
+      {{ with $book.publisher }}<small>{{ . }}</small>{{ end }}
+    </div>
+  {{- end -}}
+{{- end }}

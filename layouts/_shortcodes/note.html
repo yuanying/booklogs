@@ -1,0 +1,6 @@
+{{- $id := .Get "author" -}}
+{{- $author := index hugo.Data.authors $id | default dict -}}
+<aside class="coauthor-note" aria-label="余白の追記">
+  <div class="coauthor-note__label">余白の追記 <span>{{ default $id $author.name }}</span></div>
+  {{ .Inner | .Page.RenderString (dict "display" "block") }}
+</aside>

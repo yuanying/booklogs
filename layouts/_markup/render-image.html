@@ -3,6 +3,7 @@
 {{- $title := .Title -}}
 {{- $image := .PageInner.Resources.Get $src -}}
 {{- if and $image (eq $image.ResourceType "image") -}}
+  {{- if .IsBlock }}<figure class="post-illustration">{{ end -}}
   <a class="post-image" href="{{ $image.RelPermalink }}">
     {{- if in (slice "jpeg" "png" "webp") $image.MediaType.SubType -}}
       {{- $sizes := slice -}}
@@ -20,12 +21,16 @@
       {{- end -}}
       {{- with index $sizes 0 }}
         <img src="{{ .RelPermalink }}" alt="{{ $alt }}" width="{{ .Width }}" height="{{ .Height }}"
-             srcset="{{ delimit $srcset ", " }}" sizes="(max-width: 48rem) 100vw, 48rem" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
+             srcset="{{ delimit $srcset ", " }}" sizes="(max-width: 46rem) calc(100vw - 4rem), 40rem" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
       {{- end }}
     {{- else }}
       <img src="{{ $image.RelPermalink }}" alt="{{ $alt }}" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
     {{- end }}
   </a>
+  {{- if .IsBlock }}
+    <figcaption>{{ with $title }}<span>{{ . }}</span>{{ end }}<span>挿絵：マナ</span></figcaption>
+  </figure>
+  {{- end -}}
 {{- else -}}
   <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
 {{- end -}}

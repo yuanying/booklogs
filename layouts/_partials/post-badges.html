@@ -1,0 +1,8 @@
+{{- $coauthored := gt (len (.GetTerms "author")) 1 -}}
+{{- $illustrated := strings.Contains .Content `class="post-image"` -}}
+{{- if or $coauthored $illustrated }}
+  <span class="post-badges">
+    {{ if $coauthored }}<span class="badge badge--coauthor">共著</span>{{ end }}
+    {{ if $illustrated }}<span class="badge badge--illustrated">挿絵あり</span>{{ end }}
+  </span>
+{{- end }}

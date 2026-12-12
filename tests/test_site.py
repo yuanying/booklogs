@@ -1,4 +1,5 @@
 import os
+import re
 import struct
 import subprocess
 import tempfile
@@ -28,7 +29,8 @@ class SiteTest(unittest.TestCase):
             bundle.mkdir(parents=True)
             body = "確認用の本文です。"
             if slug == "explicit-asin":
-                body += "\n\n![試験の絵](drawing.png)"
+                body += ('\n\n![試験の絵](drawing.png "窓辺")\n\n'
+                         '{{< note author="yuanying" >}}\n**追記の本文**\n{{< /note >}}')
 
                 def chunk(kind, data):
                     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -39,6 +41,11 @@ class SiteTest(unittest.TestCase):
                     + chunk(b"IDAT", zlib.compress(bytes(2 * (1 + 2000 * 3))))
                     + chunk(b"IEND", b"")
                 )
+                (content / "posts/2025/isbn-979/unused.png").write_bytes((bundle / "drawing.png").read_bytes())
+                (bundle / "cover.png").write_bytes((bundle / "drawing.png").read_bytes())
+            metadata = ('roles: {mana: "本文・挿絵", yuanying: "追記"}\nread: 2025-01-03\n'
+                        if slug == "explicit-asin" else "")
+            book_note = '  note: "手元の文庫版"' if slug == "explicit-asin" else ""
             (bundle / "index.md").write_text(
                 f"""---
 title: "試験 {slug}"
@@ -46,17 +53,24 @@ date: 2025-01-0{day}T12:00:00+09:00
 author: ["mana", "yuanying"]
 tags: ["test"]
 draft: false
-book:
+{metadata}book:
   title: "試験の本"
   authors: ["試験著者"]
   publisher: "試験出版社"
 {ids}
+{book_note}
 ---
 
 {body}
 """,
                 encoding="utf-8",
             )
+        no_book = content / "posts/2025/no-book"
+        no_book.mkdir()
+        (no_book / "index.md").write_text(
+            '---\ntitle: "本なしの試験"\ndate: 2025-01-01T00:00:00+09:00\nauthor: mana\n---\n\n本文。\n',
+            encoding="utf-8",
+        )
         subprocess.run(
             [
                 "hugo",
@@ -81,6 +95,11 @@ book:
     def test_build_renders_typographic_cover_when_openbd_is_unreachable(self):
         html = self.article("isbn-13")
         self.assertRegex(html, r'<div class="book-cover[^"]*"[^>]*>\s*<[^>]+>試験の本\s*</[^>]+>\s*<[^>]+>試験著者')
+
+    def test_bundle_cover_is_displayed_as_credited_artwork(self):
+        html = self.article("explicit-asin")
+        self.assertRegex(html, r'<img src="/booklogs/2025/explicit-asin/cover[^"/]+\.webp"[^>]+>')
+        self.assertIn(">装画：夏目 愛（マナ）<", html)
 
     def test_book_links_use_explicit_asin_or_convert_only_supported_isbn(self):
         for slug, asin in [("isbn-10", "080442957X"), ("isbn-13", "4780802040"), ("explicit-asin", "B0HSQTBN3J")]:
@@ -111,6 +130,53 @@ book:
             with self.subTest(author=author):
                 index = (self.output / "author" / author / "index.html").read_text(encoding="utf-8")
                 self.assertIn('href="/booklogs/2025/explicit-asin/"', index)
+
+    def test_advertising_is_labeled_before_a_book_card_even_without_a_purchase_link(self):
+        self.assertRegex(self.article("isbn-979"), r'>広告</[^>]+>(?s:.*?)aria-label="本の情報"')
+        self.assertNotIn('>広告<', self.article("no-book"))
+
+    def test_product_id_does_not_appear_in_visible_book_information(self):
+        text = re.sub(r"<[^>]+>", "", self.article("explicit-asin"))
+        self.assertNotIn("B0HSQTBN3J", text)
+
+    def test_article_neighbors_do_not_link_past_the_end_of_the_archive(self):
+        newest = self.article("explicit-asin")
+        oldest = self.article("no-book")
+        self.assertNotIn('rel="next"', newest)
+        self.assertIn('rel="prev" href="/booklogs/2025/isbn-979/"', newest)
+        self.assertNotIn('rel="prev"', oldest)
+        self.assertIn('rel="next" href="/booklogs/2025/isbn-10/"', oldest)
+
+    def test_illustration_badge_requires_a_bundle_image_used_in_the_body(self):
+        self.assertIn('>挿絵あり<', self.article("explicit-asin"))
+        self.assertNotIn('>挿絵あり<', self.article("isbn-979"))
+
+    def test_standalone_bundle_illustration_has_caption_and_credit(self):
+        self.assertRegex(self.article("explicit-asin"), r'<figcaption>\s*<[^>]+>窓辺</[^>]+>\s*<[^>]+>挿絵：マナ')
+
+    def test_coauthor_note_preserves_markdown_and_names_the_writer(self):
+        self.assertRegex(
+            self.article("explicit-asin"),
+            r'<aside[^>]+>\s*<[^>]+>余白の追記[^<]*<[^>]+>yuanying</[^>]+>(?s:.*?)<strong>追記の本文</strong>',
+        )
+
+    def test_roles_are_optional_in_the_byline(self):
+        self.assertIn('>本文・挿絵<', self.article("explicit-asin"))
+        self.assertNotIn('>本文・挿絵<', self.article("isbn-13"))
+
+    def test_reading_date_appears_only_when_supplied(self):
+        self.assertIn('>読了：', self.article("explicit-asin"))
+        self.assertNotIn('>読了：', self.article("isbn-13"))
+
+    def test_edition_note_appears_only_when_supplied(self):
+        self.assertIn('>手元の文庫版<', self.article("explicit-asin"))
+        self.assertNotIn('>手元の文庫版<', self.article("isbn-13"))
+
+    def test_byline_has_initials_when_github_avatars_are_unreachable(self):
+        html = self.article("explicit-asin")
+        self.assertIn('>愛</span>', html)
+        self.assertIn('>y</span>', html)
+        self.assertNotIn('avatars.githubusercontent.com', html)
 
 
 class BundleSizeTest(unittest.TestCase):
