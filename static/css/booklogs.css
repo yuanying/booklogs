@@ -1,0 +1,28 @@
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.75; margin: 0; }
+.site-header, .site-main, .site-footer { max-width: 48rem; margin-inline: auto; padding: 1rem; }
+.site-header, .site-header nav, .pagination, .byline, .tag-list { display: flex; flex-wrap: wrap; gap: 1rem; }
+.site-header { justify-content: space-between; }
+.site-title, .book-title { font-weight: bold; }
+.site-footer { border-top: 1px solid; }
+.post-list time { margin-inline-start: 0.75rem; }
+.byline, .tag-list { list-style: none; padding: 0; }
+.author-avatar { border-radius: 50%; vertical-align: middle; }
+.affiliate-disclosure { font-size: 0.875rem; }
+.book-card { border: 1px solid; display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; }
+.book-cover { width: 8rem; align-self: flex-start; }
+.book-cover--type {
+  aspect-ratio: 2 / 3;
+  box-sizing: border-box;
+  background: #f2eadb;
+  color: #392c25;
+  border-inline-start: 0.4rem solid #82634f;
+  font-family: serif;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.book-details p { margin-block: 0 0.5rem; }
+.post-body img { max-width: 100%; height: auto; }

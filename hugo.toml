@@ -1,0 +1,31 @@
+baseURL = "https://www.fraction.jp/booklogs/"
+title = "booklogs"
+defaultContentLanguage = "ja"
+timeZone = "Asia/Tokyo"
+
+[taxonomies]
+tag = "tags"
+writer = "author"
+
+[permalinks.page]
+posts = "/:year/:contentbasename/"
+
+[pagination]
+disableAliases = true
+pagerSize = 10
+
+[outputs]
+home = ["html", "rss"]
+section = ["html"]
+taxonomy = ["html"]
+term = ["html"]
+
+[params]
+amazonAssociateTag = "bonnohfract00-22"
+
+[caches.getresource]
+maxAge = "24h"
+
+[security.http]
+methods = ["^GET$"]
+urls = ['^https://api\.openbd\.jp/v1/get\?isbn=[0-9X]+$']

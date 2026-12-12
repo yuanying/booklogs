@@ -1,0 +1,38 @@
+{{ define "main" }}
+  <article class="post">
+    <header class="post-header">
+      <h1>{{ .Title }}</h1>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+      {{ with .GetTerms "author" }}
+        <ul class="byline" aria-label="書き手">
+          {{ range . }}
+            <li>
+              <a href="{{ .RelPermalink }}">
+                {{ with (index hugo.Data.authors (lower .Data.Term)).avatar }}
+                  {{ if fileExists (printf "static/%s" .) }}
+                    <img class="author-avatar" src="{{ . | relURL }}" width="32" height="32" alt="">
+                  {{ end }}
+                {{ end }}
+                {{ partial "page-title.html" . }}
+              </a>
+            </li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    </header>
+    {{ with .Params.book }}
+      {{ if .title }}
+        <p class="affiliate-disclosure">この記事にはアフィリエイト広告（Amazonアソシエイト）が含まれます</p>
+        {{ partial "book/card.html" . }}
+      {{ end }}
+    {{ end }}
+    <div class="post-body">{{ .Content }}</div>
+    {{ with .GetTerms "tags" }}
+      <footer class="post-footer">
+        <ul class="tag-list" aria-label="タグ">
+          {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+        </ul>
+      </footer>
+    {{ end }}
+  </article>
+{{ end }}

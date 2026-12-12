@@ -1,0 +1,42 @@
+{{ define "canonical" -}}
+  {{ if eq .Kind "taxonomy" -}}
+    {{ .Permalink }}
+  {{- else -}}
+    {{ $pages := cond .IsHome site.RegularPages .RegularPages -}}
+    {{ $pager := .Paginate $pages.ByDate.Reverse -}}
+    {{ $origin := urls.Parse site.BaseURL -}}
+    {{ printf "%s://%s%s" $origin.Scheme $origin.Host $pager.URL }}
+  {{- end }}
+{{- end }}
+
+{{ define "main" }}
+  <h1>{{ if .IsHome }}読書感想{{ else }}{{ partial "page-title.html" . }}{{ end }}</h1>
+  {{ if eq .Kind "taxonomy" }}
+    <ul class="term-list">
+      {{ range .Pages }}
+        <li><a href="{{ .RelPermalink }}">{{ partial "page-title.html" . }}</a></li>
+      {{ else }}
+        <li>まだ登録されていません。</li>
+      {{ end }}
+    </ul>
+  {{ else }}
+    {{ $pager := .Paginator }}
+    <ul class="post-list">
+      {{ range $pager.Pages }}
+        <li>
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+        </li>
+      {{ else }}
+        <li>まだ記事がありません。</li>
+      {{ end }}
+    </ul>
+    {{ if gt $pager.TotalPages 1 }}
+      <nav class="pagination" aria-label="ページ送り">
+        {{ with $pager.Prev }}<a rel="prev" href="{{ .URL }}">新しい記事</a>{{ end }}
+        <span>{{ $pager.PageNumber }} / {{ $pager.TotalPages }}</span>
+        {{ with $pager.Next }}<a rel="next" href="{{ .URL }}">古い記事</a>{{ end }}
+      </nav>
+    {{ end }}
+  {{ end }}
+{{ end }}

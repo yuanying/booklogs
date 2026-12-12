@@ -1,0 +1,31 @@
+{{- $src := .Destination -}}
+{{- $alt := .PlainText -}}
+{{- $title := .Title -}}
+{{- $image := .PageInner.Resources.Get $src -}}
+{{- if and $image (eq $image.ResourceType "image") -}}
+  <a class="post-image" href="{{ $image.RelPermalink }}">
+    {{- if in (slice "jpeg" "png" "webp") $image.MediaType.SubType -}}
+      {{- $sizes := slice -}}
+      {{- range slice 800 1600 -}}
+        {{- if lt . $image.Width -}}
+          {{- $sizes = $sizes | append ($image.Resize (printf "%dx" .)) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if le $image.Width 1600 -}}
+        {{- $sizes = $sizes | append $image -}}
+      {{- end -}}
+      {{- $srcset := slice -}}
+      {{- range $sizes -}}
+        {{- $srcset = $srcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+      {{- end -}}
+      {{- with index $sizes 0 }}
+        <img src="{{ .RelPermalink }}" alt="{{ $alt }}" width="{{ .Width }}" height="{{ .Height }}"
+             srcset="{{ delimit $srcset ", " }}" sizes="(max-width: 48rem) 100vw, 48rem" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
+      {{- end }}
+    {{- else }}
+      <img src="{{ $image.RelPermalink }}" alt="{{ $alt }}" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
+    {{- end }}
+  </a>
+{{- else -}}
+  <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy"{{ with $title }} title="{{ . }}"{{ end }}>
+{{- end -}}

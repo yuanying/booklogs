@@ -1,0 +1,7 @@
+{{- $title := .Title -}}
+{{- if and (eq .Kind "term") (eq .Data.Plural "author") -}}
+  {{- with index hugo.Data.authors (lower .Data.Term) -}}
+    {{- $title = .name -}}
+  {{- end -}}
+{{- end -}}
+{{- $title -}}
