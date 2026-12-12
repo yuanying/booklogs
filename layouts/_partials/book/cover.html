@@ -11,7 +11,12 @@
     <div class="book-cover book-cover--image">
       <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="『{{ $book.title }}』の装画" loading="lazy">
     </div>
-    <figcaption>装画：{{ with first 1 ($.GetTerms "author") }}{{ partial "page-title.html" (index . 0) }}{{ else }}執筆者{{ end }}</figcaption>
+    <figcaption>装画：
+      {{- range first 1 ($.GetTerms "author") -}}
+        {{- $author := index hugo.Data.authors (lower .Data.Term) | default dict -}}
+        {{- default (partial "page-title.html" .) $author.short_name -}}
+      {{- else -}}執筆者{{- end -}}
+    </figcaption>
   </figure>
 {{- else -}}
   {{- $isbn := replaceRE "[-[:space:]]" "" (upper (string (default "" $book.isbn))) -}}

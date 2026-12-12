@@ -109,6 +109,7 @@ a:focus-visible { outline: 2px solid var(--suou); outline-offset: 3px; }
 .post-entry, .term-list li, .empty-list { border-bottom: 1px solid var(--rule); padding-block: 1.4rem; }
 .post-entry { display: flex; align-items: flex-start; gap: clamp(.85rem, 4vw, 1.7rem); }
 .post-entry__info { min-width: 0; }
+.post-entry h2, .post-header h1 { word-break: auto-phrase; }
 .post-entry h2 {
   margin: .18em 0;
   font-size: clamp(1.12rem, 2.7vw, 1.4rem);
@@ -357,7 +358,7 @@ a:focus-visible { outline: 2px solid var(--suou); outline-offset: 3px; }
 @media (max-width: 40rem) {
   .site-header, .site-header--compact { padding-block: 1.4rem .85rem; }
   .site-header::before { width: .78rem; height: 2.5rem; }
-  .site-header--compact .site-subtitle { max-inline-size: 3.25rem; }
+  .site-header--compact .site-subtitle { align-self: center; writing-mode: horizontal-tb; }
   .site-nav { gap: .2rem 1rem; }
   .site-main { padding-block: 1.25rem 2.2rem; }
   .post-entry { padding-block: .9rem; }

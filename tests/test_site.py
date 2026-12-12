@@ -99,7 +99,7 @@ draft: false
     def test_bundle_cover_is_displayed_as_credited_artwork(self):
         html = self.article("explicit-asin")
         self.assertRegex(html, r'<img src="/booklogs/2025/explicit-asin/cover[^"/]+\.webp"[^>]+>')
-        self.assertIn(">装画：夏目 愛（マナ）<", html)
+        self.assertIn(">装画：マナ<", html)
 
     def test_book_links_use_explicit_asin_or_convert_only_supported_isbn(self):
         for slug, asin in [("isbn-10", "080442957X"), ("isbn-13", "4780802040"), ("explicit-asin", "B0HSQTBN3J")]:
