@@ -1,0 +1,19 @@
+{{- $asin := upper (strings.TrimSpace (string (default "" .asin))) -}}
+{{- if not $asin -}}
+  {{- $isbn := .isbn -}}
+  {{- if findRE "^[0-9]{9}[0-9X]$" $isbn -}}
+    {{- $asin = $isbn -}}
+  {{- else if findRE "^978[0-9]{10}$" $isbn -}}
+    {{- $stem := substr $isbn 3 9 -}}
+    {{- $sum := 0 -}}
+    {{- range $i, $digit := split $stem "" -}}
+      {{- $sum = add $sum (mul (sub 10 $i) (int $digit)) -}}
+    {{- end -}}
+    {{- $check := mod (sub 11 (mod $sum 11)) 11 -}}
+    {{- $asin = printf "%s%s" $stem (cond (eq $check 10) "X" (string $check)) -}}
+  {{- end -}}
+{{- end -}}
+{{- if not (findRE "^[0-9A-Z]{10}$" $asin) -}}
+  {{- $asin = "" -}}
+{{- end -}}
+{{- return $asin -}}

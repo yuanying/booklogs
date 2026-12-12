@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ partial "page-title.html" . }} | {{ end }}{{ site.Title }}</title>
+  <link rel="canonical" href="{{ block "canonical" . }}{{ .Permalink }}{{ end }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">
+  <link rel="stylesheet" href="{{ "css/booklogs.css" | relURL }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-title" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <nav aria-label="サイト内">
+      <a href="{{ "tags/" | relURL }}">タグ</a>
+      <a href="{{ "author/" | relURL }}">書き手</a>
+      <a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">RSS</a>
+    </nav>
+  </header>
+  <main class="site-main">
+    {{ block "main" . }}{{ end }}
+  </main>
+  <footer class="site-footer">
+    <small>Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。</small>
+  </footer>
+</body>
+</html>

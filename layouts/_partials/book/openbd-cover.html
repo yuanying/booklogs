@@ -1,0 +1,12 @@
+{{- $cover := "" -}}
+{{- $url := printf "https://api.openbd.jp/v1/get?isbn=%s" . -}}
+{{- with resources.GetRemote $url (dict "timeout" "4s") -}}
+  {{- with index (transform.Unmarshal .) 0 -}}
+    {{- with .summary.cover -}}
+      {{- if findRE "^https://cover\\.openbd\\.jp/" . -}}
+        {{- $cover = . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $cover -}}
