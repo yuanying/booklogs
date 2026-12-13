@@ -55,7 +55,7 @@
   {{- $heading := partial "social/wrap.html" (dict "text" $headline "columns" (div $width $size) "rows" 3) -}}
   {{- $rows = len (split $heading "\n") -}}
   {{- if gt $rows (add $i 1) }}{{ continue }}{{ end -}}
-  {{- $y := cond (eq $rows 1) 255 239 -}}
+  {{- $y := index (slice 255 239 259) (sub $rows 1) -}}
   {{- if not $subtitle }}{{ $y = 300 }}{{ end -}}
   {{- $opts := dict "size" $size "color" "#262422" "y" $y "linespacing" 16 -}}
   {{- $filters = $filters | append (images.Text $heading (merge $opts $center)) -}}
@@ -65,7 +65,7 @@
   {{- $columns := sub (div $width $subsize) 2 -}}
   {{- $sub := partial "social/wrap.html" (dict "text" . "columns" $columns "rows" 1) -}}
   {{- if $.IsPage }}{{ $sub = printf "『%s』" $sub }}{{ end -}}
-  {{- $y := cond $.IsPage (add 343 (mul 27 $rows)) 399 -}}
+  {{- $y := cond $.IsPage (index (slice 370 397 438) (sub $rows 1)) 399 -}}
   {{- $opts := dict "size" $subsize "color" "#8f3a43" "y" $y -}}
   {{- $filters = $filters | append (images.Text $sub (merge $opts $center)) -}}
 {{- end -}}
