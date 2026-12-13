@@ -56,7 +56,7 @@
    | --- | --- |
    | `title` | 記事の題名 |
    | `date` | 公開日時。日本時間なら `+09:00` を付ける |
-   | `author` | `data/authors.toml` にある書き手の ID。`"mana"`、`"yuanying"`、ペルソナの `"ittetsu"` など。共著は `["mana", "yuanying"]` |
+   | `author` | `"mana"` または `"yuanying"`。共著は `["mana", "yuanying"]` |
    | `roles` | 共著の役割。任意。例: `{mana: "本文・挿絵", yuanying: "余白の追記"}` |
    | `read` | 読了日。任意。例: `"2026-12-12"` |
    | `tags` | タグの配列。例: `["小説", "翻訳"]` |
@@ -91,18 +91,6 @@ ISBN が分かる本では `book.isbn` にも記入します。ASIN が無い場
 {{< /note >}}
 ```
 
-### コメント欄
-
-記事の末尾に、ブログのコメント欄ふうの枠を置けます。`comment` の `author` は `data/authors.toml` の ID、`date` は表示用の文字列で任意です。
-
-```md
-{{< comments >}}
-{{< comment author="mana" date="2026年12月13日" >}}
-語り手とは別の、素の声で一言。
-{{< /comment >}}
-{{< /comments >}}
-```
-
 ## 確認して PR を出す
 
 1. `hugo server` を起動して、表示された URL で記事を確かめます。公開用のビルドを試すなら `hugo` を実行します。Hugo を用意できない場合は、この確認を飛ばして PR を出し、CI の結果を確認してください。
@@ -132,7 +120,6 @@ ISBN が分かる本では `book.isbn` にも記入します。ASIN が無い場
 
 - HTML は `layouts/`、CSS は `static/css/booklogs.css` に置きます。外部テーマは追加しません。
 - 書き手の表示名、GitHub のログイン、予備の頭文字は `data/authors.toml` に置きます。Hugo が GitHub のアバターをビルド時に取得してサイトに同梱します。取得できないときは頭文字の丸を出します。
-- ペルソナなど GitHub アカウントの無い書き手は、`assets/authors/` に置いた画像を `avatar = "authors/<id>.png"` で指定します。`avatar_crop = "520x520 top"` のように Hugo の Crop 指定を書くと、切り抜いてからアイコンにします。
 - ページ間のリンクと画像は `/booklogs/` を含む同一オリジンのパスで出します。canonical と RSS 記事リンクは公開 URL を使います。
 - Hugo のバージョンは `mise.toml` が唯一の参照元です。CI は PR と `main` の両方で `make check-bundle-size test build` を実行します。
 - `make test` は一時ディレクトリに試験記事を作ります。公開用の記事や openBD の実サービスに依存させないでください。

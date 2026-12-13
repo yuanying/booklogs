@@ -375,12 +375,3 @@ a:focus-visible { outline: 2px solid var(--suou); outline-offset: 3px; }
   .post-nav { grid-template-columns: 1fr; }
   .post-nav a[rel="next"] { grid-column: 1; text-align: start; }
 }
-
-.comments { margin-top: 2.6em; padding-top: 1.1em; border-top: 1px solid var(--rule); }
-.comments__title { margin: 0 0 .9em; font: 500 1rem/1.6 var(--sans); letter-spacing: .08em; color: var(--muted); }
-.comment { margin-block: 1em; padding: .9em 1.1em; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 4px; }
-.comment__head { display: flex; align-items: center; gap: .6em; margin-bottom: .5em; font: 500 .88rem/1.5 var(--sans); }
-.comment__head .author-avatar { width: 1.9rem; }
-.comment__date { margin-left: auto; color: var(--muted); font-size: .8rem; }
-.comment__body { font-size: .95rem; }
-.comment__body > :last-child { margin-bottom: 0; }

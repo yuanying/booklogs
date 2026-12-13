@@ -1,13 +1,7 @@
 {{- $id := lower .Data.Term -}}
 {{- $author := index hugo.Data.authors $id | default dict -}}
 {{- $avatar := "" -}}
-{{- with $author.avatar -}}
-  {{- with resources.Get . -}}
-    {{- $img := . -}}
-    {{- with $author.avatar_crop -}}{{- $img = $img.Crop . -}}{{- end -}}
-    {{- $avatar = ($img.Fill "72x72 center webp").RelPermalink -}}
-  {{- end -}}
-{{- else with $author.github -}}
+{{- with $author.github -}}
   {{- $url := printf "https://avatars.githubusercontent.com/%s?size=128" . -}}
   {{- with try (resources.GetRemote $url (dict "timeout" "4s")) -}}
     {{- with .Value -}}
