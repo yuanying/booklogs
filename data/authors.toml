@@ -8,3 +8,9 @@ initial = "愛"
 name = "yuanying"
 github = "yuanying"
 initial = "y"
+
+[ittetsu]
+name = "一徹"
+initial = "徹"
+avatar = "authors/ittetsu.png"
+avatar_crop = "520x520 top"
