@@ -1,0 +1,25 @@
+{{- $rest := replaceRE "[[:space:]]+" " " .text | strings.TrimSpace -}}
+{{- $columns := .columns -}}
+{{- if findRE "[ÆŒ]" $rest }}{{ $columns = div (mul $columns 4) 5 }}{{ end -}}
+{{- $lines := slice -}}
+{{- range $row := seq .rows -}}
+  {{- if le (strings.RuneCount $rest) $columns -}}
+    {{- $lines = $lines | append $rest -}}
+    {{- break -}}
+  {{- end -}}
+  {{- if eq $row $.rows -}}
+    {{- $lines = $lines | append (printf "%s…" (substr $rest 0 (sub $columns 1))) -}}
+    {{- break -}}
+  {{- end -}}
+  {{- $cut := $columns -}}
+  {{- range seq (sub $columns 1) -}}
+    {{- if not (or (in "、。，．！？：；」』）】〉》…ー" (substr $rest $cut 1))
+                   (in "「『（【〈《" (substr $rest (sub $cut 1) 1))) -}}
+      {{- break -}}
+    {{- end -}}
+    {{- $cut = sub $cut 1 -}}
+  {{- end -}}
+  {{- $lines = $lines | append (substr $rest 0 $cut) -}}
+  {{- $rest = substr $rest $cut | strings.TrimSpace -}}
+{{- end -}}
+{{- return (delimit $lines "\n") -}}

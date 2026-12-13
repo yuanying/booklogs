@@ -4,10 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if not .IsHome }}{{ partial "page-title.html" . }} | {{ end }}{{ site.Title }}{{ if .IsHome }}{{ with site.Params.subtitle }} | {{ . }}{{ end }}{{ end }}</title>
-  {{ with site.Params.description }}
-    <meta name="description" content="{{ replaceRE "[[:space:]]+" " " . | strings.TrimSpace }}">
-  {{ end }}
   <link rel="canonical" href="{{ block "canonical" . }}{{ .Permalink }}{{ end }}">
+  <meta property="og:url" content="{{ template "canonical" . }}">
+  {{ partial "social/meta.html" . }}
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
