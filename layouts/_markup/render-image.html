@@ -2,9 +2,11 @@
 {{- $alt := .PlainText -}}
 {{- $title := .Title -}}
 {{- $image := .PageInner.Resources.Get $src -}}
+{{- /* 題が「出典：」で始まる絵は引用。挿絵として数えず、出典を表示する */ -}}
+{{- $quoted := hasPrefix $title "出典：" -}}
 {{- if and $image (eq $image.ResourceType "image") -}}
-  {{- if .IsBlock }}<figure class="post-illustration">{{ end -}}
-  <a class="post-image" href="{{ $image.RelPermalink }}">
+  {{- if .IsBlock }}<figure class="post-illustration{{ if $quoted }} post-quotation{{ end }}">{{ end -}}
+  <a class="{{ if $quoted }}post-image post-quote{{ else }}post-image{{ end }}" href="{{ $image.RelPermalink }}">
     {{- if in (slice "jpeg" "png" "webp") $image.MediaType.SubType -}}
       {{- $sizes := slice -}}
       {{- range slice 800 1600 -}}
@@ -28,7 +30,11 @@
     {{- end }}
   </a>
   {{- if .IsBlock }}
+    {{- if $quoted }}
+    <figcaption><span>{{ $title }}</span></figcaption>
+    {{- else }}
     <figcaption>{{ with $title }}<span>{{ . }}</span>{{ end }}<span>挿絵：マナ</span></figcaption>
+    {{- end }}
   </figure>
   {{- end -}}
 {{- else -}}
