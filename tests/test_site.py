@@ -27,7 +27,10 @@ class SiteTest(unittest.TestCase):
         ):
             bundle = content / "posts" / "2025" / slug
             bundle.mkdir(parents=True)
-            body = "確認用の本文です。"
+            title = "装画の比較" if slug in ("isbn-979", "explicit-asin") else f"試験 {slug}"
+            body = "確認用の**本文**です。\n\n次の段落です。"
+            if slug == "isbn-10":
+                body = "あ" * 121
             if slug == "explicit-asin":
                 body += ('\n\n![試験の絵](drawing.png "窓辺")\n\n'
                          '{{< note author="yuanying" >}}\n**追記の本文**\n{{< /note >}}')
@@ -43,12 +46,13 @@ class SiteTest(unittest.TestCase):
                 )
                 (content / "posts/2025/isbn-979/unused.png").write_bytes((bundle / "drawing.png").read_bytes())
                 (bundle / "cover.png").write_bytes((bundle / "drawing.png").read_bytes())
-            metadata = ('roles: {mana: "本文・挿絵", yuanying: "追記"}\nread: 2025-01-03\n'
+            metadata = ('description: "二人で読んだ感想です。"\n'
+                        'roles: {mana: "本文・挿絵", yuanying: "追記"}\nread: 2025-01-03\n'
                         if slug == "explicit-asin" else "")
             book_note = '  note: "手元の文庫版"' if slug == "explicit-asin" else ""
             (bundle / "index.md").write_text(
                 f"""---
-title: "試験 {slug}"
+title: "{title}"
 date: 2025-01-0{day}T12:00:00+09:00
 author: ["mana", "yuanying"]
 tags: ["test"]
@@ -110,6 +114,34 @@ draft: false
         home = (self.output / "index.html").read_text(encoding="utf-8")
         self.assertIn('>試験の紹介文。</p>', home)
         self.assertIn('<meta name="description" content="試験の紹介文。">', home)
+
+    def card_image(self, slug):
+        url = re.search(r'property="og:image" content="([^"]+)"', self.article(slug))[1]
+        base = "https://www.fraction.jp/booklogs/"
+        self.assertTrue(url.startswith(base))
+        return (self.output / url.removeprefix(base)).read_bytes()
+
+    def test_article_shares_a_large_card_with_a_published_image(self):
+        html = self.article("isbn-13")
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
+        image = self.card_image("isbn-13")
+        self.assertEqual(struct.unpack(">II", image[16:24]), (1200, 630))
+
+    def test_cover_art_changes_the_card_for_the_same_book_title_and_writers(self):
+        self.assertNotEqual(self.card_image("explicit-asin"), self.card_image("isbn-979"))
+
+    def test_article_description_overrides_the_opening_paragraph(self):
+        html = self.article("explicit-asin")
+        self.assertIn('name="description" content="二人で読んだ感想です。"', html)
+        self.assertIn('property="og:description" content="二人で読んだ感想です。"', html)
+
+    def test_missing_description_uses_only_the_first_paragraph_as_plain_text(self):
+        html = self.article("isbn-13")
+        self.assertIn('name="description" content="確認用の本文です。"', html)
+        self.assertIn('property="og:description" content="確認用の本文です。"', html)
+
+    def test_long_opening_paragraph_ends_in_an_ellipsis(self):
+        self.assertIn('property="og:description" content="' + "あ" * 120 + '…"', self.article("isbn-10"))
 
     def test_build_renders_typographic_cover_when_openbd_is_unreachable(self):
         html = self.article("isbn-13")

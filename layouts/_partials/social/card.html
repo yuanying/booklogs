@@ -1,0 +1,72 @@
+{{- $paper := resources.Get "cards/paper.png" -}}
+{{- $font := resources.Get "cards/ShipporiMincho-SemiBold.ttf" -}}
+{{- $x := 608 -}}
+{{- $width := 1000 -}}
+{{- $sizes := slice (cond .IsPage 84 106) 70 56 -}}
+{{- $subsize := 43 -}}
+{{- $filters := slice -}}
+{{- $headline := site.Title -}}
+{{- $subtitle := site.Params.subtitle | default "" -}}
+{{- $alt := printf "%s　%s" $headline $subtitle -}}
+{{- if .IsPage -}}
+  {{- $headline = .Title -}}
+  {{- $subtitle = "" -}}
+  {{- with .Params.book.title -}}
+    {{- $book := printf "『%s』" . -}}
+    {{- if strings.HasSuffix $headline $book -}}
+      {{- $headline = strings.TrimSuffix $book $headline | strings.TrimSuffix "――" | strings.TrimSpace -}}
+    {{- end -}}
+    {{- if $headline -}}
+      {{- $subtitle = . -}}
+    {{- else -}}
+      {{- $headline = $book -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $writers := slice -}}
+  {{- range .GetTerms "author" -}}
+    {{- $writers = $writers | append (partial "page-title.html" . | htmlUnescape) -}}
+  {{- end -}}
+  {{- $byline := delimit $writers "・" -}}
+  {{- $alt = printf "%s　%s" .Title $byline -}}
+  {{- if and $subtitle (not (in .Title $subtitle)) -}}
+    {{- $alt = printf "『%s』　%s" $subtitle $alt -}}
+  {{- end -}}
+  {{- with .Resources.GetMatch "cover.{jpg,jpeg,png,webp}" -}}
+    {{- $scale := math.Min (div 352.0 .Width) (div 498.0 .Height) -}}
+    {{- $w := math.Max 1 (math.Round (mul $scale .Width)) | int -}}
+    {{- $h := math.Max 1 (math.Round (mul $scale .Height)) | int -}}
+    {{- $art := .Resize (printf "%dx%d" $w $h) -}}
+    {{- $filters = $filters | append (images.Overlay $art (sub 260 (div $art.Width 2)) (sub 315 (div $art.Height 2))) -}}
+    {{- $x = 802 -}}
+    {{- $width = 636 -}}
+    {{- $sizes = slice 70 54 48 -}}
+    {{- $subsize = 36 -}}
+    {{- $alt = printf "%s（装画付き）" $alt -}}
+  {{- end -}}
+  {{- $label := dict "font" $font "alignx" "center" "aligny" "center" "x" $x "size" 34 "color" "#676158" -}}
+  {{- $brand := partial "social/wrap.html" (dict "text" site.Title "columns" 12 "rows" 1) -}}
+  {{- $filters = $filters
+    | append (images.Text $brand (merge (dict "y" 91) $label))
+    | append (images.Text $byline (merge (dict "y" 524) $label)) -}}
+{{- end -}}
+{{- $center := dict "font" $font "alignx" "center" "aligny" "center" "x" $x -}}
+{{- $rows := 0 -}}
+{{- range $i, $size := $sizes -}}
+  {{- $heading := partial "social/wrap.html" (dict "text" $headline "columns" (div $width $size) "rows" 3) -}}
+  {{- $rows = len (split $heading "\n") -}}
+  {{- if gt $rows (add $i 1) }}{{ continue }}{{ end -}}
+  {{- $y := index (slice 255 239 259) (sub $rows 1) -}}
+  {{- if not $subtitle }}{{ $y = 300 }}{{ end -}}
+  {{- $opts := dict "size" $size "color" "#262422" "y" $y "linespacing" 16 -}}
+  {{- $filters = $filters | append (images.Text $heading (merge $opts $center)) -}}
+  {{- break -}}
+{{- end -}}
+{{- with $subtitle -}}
+  {{- $columns := sub (div $width $subsize) 2 -}}
+  {{- $sub := partial "social/wrap.html" (dict "text" . "columns" $columns "rows" 1) -}}
+  {{- if $.IsPage }}{{ $sub = printf "『%s』" $sub }}{{ end -}}
+  {{- $y := cond $.IsPage (index (slice 370 397 438) (sub $rows 1)) 399 -}}
+  {{- $opts := dict "size" $subsize "color" "#8f3a43" "y" $y -}}
+  {{- $filters = $filters | append (images.Text $sub (merge $opts $center)) -}}
+{{- end -}}
+{{- return (dict "image" ($paper.Filter $filters) "alt" $alt) -}}

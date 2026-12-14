@@ -1,0 +1,36 @@
+{{- $description := site.Params.description -}}
+{{- $card := dict -}}
+{{- if .IsPage -}}
+  {{- $card = partial "social/card.html" . -}}
+  {{- with strings.TrimSpace .Description -}}
+    {{- $description = . -}}
+  {{- else -}}
+    {{- with findRE "(?s)<p>.*?</p>" .Content 1 -}}
+      {{- $paragraph := index . 0 | plainify | htmlUnescape | replaceRE "[[:space:]]+" " " | strings.TrimSpace -}}
+      {{- $description = substr $paragraph 0 120 -}}
+      {{- if gt (strings.RuneCount $paragraph) 120 -}}
+        {{- $description = printf "%s…" $description -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $card = partialCached "social/card.html" site.Home -}}
+{{- end -}}
+{{- $description = replaceRE "[[:space:]]+" " " $description | strings.TrimSpace -}}
+{{- $title := partial "page-title.html" . | htmlUnescape -}}
+{{- if .IsHome }}{{ $title = site.Title }}{{ end -}}
+<meta name="description" content="{{ $description }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:type" content="{{ cond .IsPage "article" "website" }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="{{ $card.image.Permalink }}">
+<meta property="og:image:width" content="{{ $card.image.Width }}">
+<meta property="og:image:height" content="{{ $card.image.Height }}">
+<meta property="og:image:alt" content="{{ $card.alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:image" content="{{ $card.image.Permalink }}">
+<meta name="twitter:image:alt" content="{{ $card.alt }}">
