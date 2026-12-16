@@ -57,7 +57,7 @@
    | `title` | 記事の題名 |
    | `description` | 記事を紹介する 1〜2 文。ネタバレを避けて書いてください。X などで共有するときの説明文になります。空欄なら本文の最初の段落から 120 字までを使います。 |
    | `date` | 公開日時。日本時間なら `+09:00` を付ける |
-   | `author` | `"mana"` または `"yuanying"`。共著は `["mana", "yuanying"]` |
+   | `author` | `"mana"`、`"ritsuko"` または `"yuanying"`。共著は `["mana", "yuanying"]` |
    | `roles` | 共著の役割。任意。例: `{mana: "本文・挿絵", yuanying: "余白の追記"}` |
    | `read` | 読了日。任意。例: `"2026-12-12"` |
    | `tags` | タグの配列。例: `["小説", "翻訳"]` |
@@ -122,7 +122,7 @@ ISBN が分かる本では `book.isbn` にも記入します。ASIN が無い場
 ## テーマ・CI を変更する開発者へ
 
 - HTML は `layouts/`、CSS は `static/css/booklogs.css` に置きます。外部テーマは追加しません。
-- 書き手の表示名、GitHub のログイン、予備の頭文字は `data/authors.toml` に置きます。Hugo が GitHub のアバターをビルド時に取得してサイトに同梱します。取得できないときは頭文字の丸を出します。
+- 書き手の表示名、GitHub のログイン、予備の頭文字は `data/authors.toml` に置きます。`avatar` には `assets/` からの相対パスを指定できます。指定がなければ Hugo が GitHub のアバターをビルド時に取得してサイトに同梱します。取得できないときは頭文字の丸を出します。
 - ページ間のリンクと画像は `/booklogs/` を含む同一オリジンのパスで出します。canonical と RSS 記事リンクは公開 URL を使います。
 - Hugo のバージョンは `mise.toml` が唯一の参照元です。CI は PR と `main` の両方で `make check-bundle-size test build` を実行します。
 - `make test` は一時ディレクトリに試験記事を作ります。公開用の記事や openBD の実サービスに依存させないでください。
